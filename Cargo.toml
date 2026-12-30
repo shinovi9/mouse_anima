@@ -4,6 +4,9 @@ version = "0.1.0"
 edition = "2024"
 description = "Editor multiplataforma de temas de cursor animados"
 
+[features]
+default-theme-generator = []
+
 [dependencies]
 anyhow = "1"
 dirs = "6"
@@ -17,3 +20,7 @@ zip = { version = "2", default-features = false, features = ["deflate"] }
 [target.'cfg(target_os = "linux")'.dependencies]
 [target.'cfg(target_os = "windows")'.dependencies]
 windows-sys = { version = "0.59", features = ["Win32_Foundation", "Win32_Security", "Win32_System_Registry", "Win32_UI_WindowsAndMessaging"] }
+
+[[example]]
+name = "generate_default_theme"
+required-features = ["default-theme-generator"]

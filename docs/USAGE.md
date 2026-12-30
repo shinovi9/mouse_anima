@@ -11,6 +11,10 @@ La ventana se divide en cuatro zonas:
 4. **Texturas (derecha):** importa imágenes y reutilízalas en varios estados o
    transiciones.
 
+Al abrir la aplicación se carga **Aurora Mouse**, un tema de muestra completo
+que puedes instalar de inmediato o usar como punto de partida. El ZIP se incluye
+en [`themes/Aurora-Mouse.zip`](../themes/Aurora-Mouse.zip).
+
 ## Texturas y animaciones
 
 **Usar en estado activo** establece la imagen principal. **Añadir fotograma**

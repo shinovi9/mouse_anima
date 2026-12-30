@@ -376,7 +376,7 @@ fn activate_windows_cursor(role: &str, path: &std::path::Path) -> Result<()> {
         "default" | "arrow" | "left_ptr" => "Arrow",
         "help" => "Help",
         "appstarting" | "app-starting" | "progress" => "AppStarting",
-        "wait" | "busy" | "watch" => "Wait",
+        "wait" | "watch" => "Wait",
         "crosshair" | "cross" => "Crosshair",
         "text" | "ibeam" | "xterm" => "IBeam",
         "hand" | "link" | "pointer" => "Hand",

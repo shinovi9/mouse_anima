@@ -44,15 +44,31 @@ pub struct ThemeEditor {
 
 impl ThemeEditor {
     pub fn new(_cc: &eframe::CreationContext<'_>) -> Self {
+        let (theme, metadata, assets) =
+            match package::import_bytes(include_bytes!("../themes/Aurora-Mouse.zip")) {
+                Ok(theme) => theme,
+                Err(error) => {
+                    return Self {
+                        theme: Theme::default(),
+                        metadata: Metadata::default(),
+                        assets: Vec::new(),
+                        selected_cursor: 0,
+                        selected_transition: None,
+                        new_state: "help".to_owned(),
+                        new_transition_target: "help".to_owned(),
+                        status: format!("No se pudo cargar el tema inicial: {error:#}"),
+                    };
+                }
+            };
         Self {
-            theme: Theme::default(),
-            metadata: Metadata::default(),
-            assets: Vec::new(),
+            theme,
+            metadata,
+            assets,
             selected_cursor: 0,
             selected_transition: None,
             new_state: "help".to_owned(),
             new_transition_target: "help".to_owned(),
-            status: "Selecciona un estado y asígnale una textura para empezar.".to_owned(),
+            status: "Aurora Mouse está listo: edítalo, instálalo o expórtalo.".to_owned(),
         }
     }
 
@@ -379,29 +395,34 @@ impl eframe::App for ThemeEditor {
                     .map(|cursor| (cursor.role.clone(), cursor.animation.frames.len()))
                     .collect::<Vec<_>>();
                 let mut selected_state = None;
-                for (index, (role, texture_count)) in states.iter().enumerate() {
-                    let selected = self.selected_cursor == index;
-                    let subtitle = if *texture_count == 0 {
-                        "Falta textura".to_owned()
-                    } else if *texture_count == 1 {
-                        "1 textura".to_owned()
-                    } else {
-                        format!("{texture_count} fotogramas")
-                    };
-                    let response = ui.add_sized(
-                        [ui.available_width(), 54.0],
-                        egui::Button::new(egui::RichText::new(format!(
-                            "{}  {}\n     {}",
-                            if selected { "●" } else { "○" },
-                            state_label(role),
-                            subtitle
-                        )))
-                        .selected(selected),
-                    );
-                    if response.clicked() {
-                        selected_state = Some(index);
-                    }
-                }
+                egui::ScrollArea::vertical()
+                    .id_salt("cursor_states")
+                    .max_height((ui.available_height() - 155.0).max(120.0))
+                    .show(ui, |ui| {
+                        for (index, (role, texture_count)) in states.iter().enumerate() {
+                            let selected = self.selected_cursor == index;
+                            let subtitle = if *texture_count == 0 {
+                                "Falta textura".to_owned()
+                            } else if *texture_count == 1 {
+                                "1 textura".to_owned()
+                            } else {
+                                format!("{texture_count} fotogramas")
+                            };
+                            let response = ui.add_sized(
+                                [ui.available_width(), 54.0],
+                                egui::Button::new(egui::RichText::new(format!(
+                                    "{}  {}\n     {}",
+                                    if selected { "●" } else { "○" },
+                                    state_label(role),
+                                    subtitle
+                                )))
+                                .selected(selected),
+                            );
+                            if response.clicked() {
+                                selected_state = Some(index);
+                            }
+                        }
+                    });
                 if let Some(index) = selected_state {
                     self.selected_cursor = index;
                     self.selected_transition = None;

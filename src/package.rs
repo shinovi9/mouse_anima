@@ -44,7 +44,15 @@ pub fn export(path: &Path, theme: &Theme, metadata: &Metadata, assets: &Assets) 
 pub fn import(path: &Path) -> Result<(Theme, Metadata, Assets)> {
     let file = std::fs::File::open(path)
         .with_context(|| format!("No se pudo abrir {}", path.display()))?;
-    let mut archive = ZipArchive::new(file).context("El archivo no es un tema ZIP válido")?;
+    import_archive(file)
+}
+
+pub fn import_bytes(bytes: &[u8]) -> Result<(Theme, Metadata, Assets)> {
+    import_archive(Cursor::new(bytes))
+}
+
+fn import_archive<R: Read + std::io::Seek>(reader: R) -> Result<(Theme, Metadata, Assets)> {
+    let mut archive = ZipArchive::new(reader).context("El archivo no es un tema ZIP válido")?;
     let mut theme_json = None;
     let mut metadata_json = None;
     let mut assets = Vec::new();
@@ -198,5 +206,17 @@ mod tests {
                 .validate(&metadata, &["assets/pointer.png".to_owned()])
                 .is_err()
         );
+    }
+
+    #[test]
+    fn bundled_default_theme_is_installable() {
+        let (theme, metadata, assets) =
+            import_bytes(include_bytes!("../themes/Aurora-Mouse.zip")).unwrap();
+        assert_eq!(metadata.name, "Aurora Mouse");
+        assert_eq!(theme.cursors.len(), 12);
+        assert_eq!(theme.transitions.len(), 132);
+        assert_eq!(assets.len(), 12);
+        assert_eq!(theme.cursors[0].animation.frames[0].hotspot_x, 16);
+        assert_eq!(theme.cursors[0].animation.frames[0].hotspot_y, 9);
     }
 }
