@@ -212,12 +212,20 @@ mod tests {
     #[test]
     fn bundled_default_theme_is_installable() {
         let (theme, metadata, assets) =
-            import_bytes(include_bytes!("../themes/Aurora-Mouse.zip")).unwrap();
-        assert_eq!(metadata.name, "Aurora Mouse");
-        assert_eq!(theme.cursors.len(), 12);
-        assert_eq!(theme.transitions.len(), 132);
-        assert_eq!(assets.len(), 12);
-        assert_eq!(theme.cursors[0].animation.frames[0].hotspot_x, 16);
-        assert_eq!(theme.cursors[0].animation.frames[0].hotspot_y, 9);
+            import_bytes(include_bytes!("../themes/Gatito-Negro.zip")).unwrap();
+        assert_eq!(metadata.name, "Michito Nocturno");
+        assert_eq!(theme.cursors.len(), 13);
+        assert_eq!(theme.transitions.len(), 156);
+        assert_eq!(assets.len(), 31);
+        assert_eq!(theme.cursors[0].animation.frames.len(), 6);
+        assert_eq!(theme.cursors[0].animation.frames[0].hotspot_x, 95);
+        assert_eq!(theme.cursors[0].animation.frames[0].hotspot_y, 99);
+        let click = theme
+            .cursors
+            .iter()
+            .find(|cursor| cursor.role == "click")
+            .unwrap();
+        assert_eq!(click.animation.frames.len(), 3);
+        assert!(!click.animation.looped);
     }
 }

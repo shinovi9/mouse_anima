@@ -87,6 +87,10 @@ No deben contener rutas absolutas ni segmentos `.` o `..`.
 Roles habituales incluyen `default`, `help`, `appstarting`, `wait`, `crosshair`,
 `text`, `hand`, `no`, `resize-vertical`, `resize-horizontal`, `move` y `busy`.
 Los nombres distinguen estados y se escriben en minúsculas.
+El estado `click` es una extensión del paquete Michito Nocturno: modela la
+secuencia de toque para los consumidores de Mouse Anima. Los sistemas
+operativos no exponen un evento global estándar de clic para un tema de cursor,
+así que instalar el paquete no activa esa secuencia en todo el escritorio.
 
 ## `metadata.json`
 

@@ -27,3 +27,7 @@ puede crear, editar y exportar el paquete ZIP.
 El paquete conserva transiciones y la preferencia `looped`. Los formatos de
 cursor del sistema no tienen una representación común de transiciones y pueden
 reproducir animaciones repetidamente aunque el paquete indique lo contrario.
+Tampoco notifican a un tema de cursor cada clic del usuario. En Michito
+Nocturno, el estado `click` se representa en el paquete y la app lo muestra en
+la previsualización cuando haces clic dentro de su ventana; la instalación
+nativa no puede activar la animación de la patita en otras aplicaciones.

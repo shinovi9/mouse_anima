@@ -39,13 +39,14 @@ pub struct ThemeEditor {
     selected_transition: Option<usize>,
     new_state: String,
     new_transition_target: String,
+    preview_click_started: Option<f64>,
     status: String,
 }
 
 impl ThemeEditor {
     pub fn new(_cc: &eframe::CreationContext<'_>) -> Self {
         let (theme, metadata, assets) =
-            match package::import_bytes(include_bytes!("../themes/Aurora-Mouse.zip")) {
+            match package::import_bytes(include_bytes!("../themes/Gatito-Negro.zip")) {
                 Ok(theme) => theme,
                 Err(error) => {
                     return Self {
@@ -56,7 +57,8 @@ impl ThemeEditor {
                         selected_transition: None,
                         new_state: "help".to_owned(),
                         new_transition_target: "help".to_owned(),
-                        status: format!("No se pudo cargar el tema inicial: {error:#}"),
+                        preview_click_started: None,
+                        status: format!("No se pudo cargar el tema de gato: {error:#}"),
                     };
                 }
             };
@@ -68,7 +70,8 @@ impl ThemeEditor {
             selected_transition: None,
             new_state: "help".to_owned(),
             new_transition_target: "help".to_owned(),
-            status: "Aurora Mouse está listo: edítalo, instálalo o expórtalo.".to_owned(),
+            preview_click_started: None,
+            status: "Michito Nocturno está listo: edítalo, instálalo o expórtalo.".to_owned(),
         }
     }
 
@@ -314,6 +317,58 @@ impl ThemeEditor {
 
 impl eframe::App for ThemeEditor {
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
+        let now = ctx.input(|input| input.time);
+        if ctx.input(|input| input.pointer.any_click()) {
+            self.preview_click_started = Some(now);
+        }
+        let click_duration = self
+            .theme
+            .cursors
+            .iter()
+            .find(|cursor| cursor.role == "click")
+            .map(|cursor| {
+                cursor
+                    .animation
+                    .frames
+                    .iter()
+                    .map(|frame| f64::from(frame.duration_ms) / 1000.0)
+                    .sum::<f64>()
+            })
+            .unwrap_or_default();
+        let click_elapsed = self.preview_click_started.map(|started| now - started);
+        let showing_click = click_elapsed.is_some_and(|elapsed| elapsed < click_duration);
+        if !showing_click {
+            self.preview_click_started = None;
+        }
+        let preview_animation = if showing_click {
+            self.theme
+                .cursors
+                .iter()
+                .find(|cursor| cursor.role == "click")
+                .map(|cursor| &cursor.animation)
+        } else {
+            self.theme
+                .cursors
+                .get(self.selected_cursor)
+                .map(|cursor| &cursor.animation)
+        };
+        let preview_elapsed = if showing_click {
+            click_elapsed.unwrap_or_default()
+        } else {
+            now
+        };
+        let preview_frame = preview_animation
+            .and_then(|animation| timed_frame(animation, preview_elapsed))
+            .map(|(frame, delay)| {
+                ctx.request_repaint_after(delay);
+                frame.clone()
+            });
+        if showing_click {
+            ctx.request_repaint_after(std::time::Duration::from_secs_f64(
+                (click_duration - click_elapsed.unwrap_or_default()).max(0.0),
+            ));
+        }
+
         let mut visuals = egui::Visuals::dark();
         visuals.widgets.noninteractive.corner_radius = egui::CornerRadius::same(8);
         visuals.widgets.inactive.corner_radius = egui::CornerRadius::same(8);
@@ -560,24 +615,17 @@ impl eframe::App for ThemeEditor {
             .frame(egui::Frame::central_panel(ctx.style().as_ref()).inner_margin(24.0))
             .show(ctx, |ui| {
                 egui::ScrollArea::vertical().show(ui, |ui| {
-                    if let Some((role, first_frame)) =
-                        self.theme.cursors.get(self.selected_cursor).map(|cursor| {
-                            (
-                                cursor.role.clone(),
-                                cursor.animation.frames.first().cloned(),
-                            )
-                        })
+                    if let Some(role) = self
+                        .theme
+                        .cursors
+                        .get(self.selected_cursor)
+                        .map(|cursor| cursor.role.clone())
                     {
                         let mut remove_state = false;
                         let mut import_more_textures = false;
                         ui.horizontal(|ui| {
                             ui.heading(state_label(&role));
-                            ui.label(
-                                CURSOR_STATES
-                                    .iter()
-                                    .find(|(state, _, _)| *state == role)
-                                    .map_or("", |(_, _, description)| *description),
-                            );
+                            ui.label(state_description(&role));
                             if role != "default" && ui.button("Quitar estado").clicked() {
                                 remove_state = true;
                             }
@@ -587,7 +635,7 @@ impl eframe::App for ThemeEditor {
                         ui.group(|ui| {
                             ui.set_min_height(192.0);
                             ui.centered_and_justified(|ui| {
-                                if let Some(frame) = &first_frame {
+                                if let Some(frame) = &preview_frame {
                                     if let Some(bytes) = self
                                         .assets
                                         .iter()
@@ -623,6 +671,11 @@ impl eframe::App for ThemeEditor {
                                     });
                                 }
                             });
+                        });
+                        ui.label(if showing_click {
+                            "¡Tap! La patita derecha está tocando."
+                        } else {
+                            "Haz clic en cualquier parte de la ventana para ver el toque."
                         });
                         ui.add_space(8.0);
                         ui.horizontal(|ui| {
@@ -792,6 +845,7 @@ impl ThemeEditor {
             selected_transition: None,
             new_state: "help".to_owned(),
             new_transition_target: "help".to_owned(),
+            preview_click_started: None,
             status: "Tema nuevo. Selecciona un estado y asígnale una textura.".to_owned(),
         }
     }
@@ -812,10 +866,51 @@ impl ThemeEditor {
 }
 
 fn state_label(role: &str) -> &str {
+    if role == "click" {
+        return "Click · Patita";
+    }
     CURSOR_STATES
         .iter()
         .find(|(state, _, _)| *state == role)
         .map_or(role, |(_, label, _)| *label)
+}
+
+fn state_description(role: &str) -> &str {
+    if role == "click" {
+        return "Secuencia de toque con la patita derecha";
+    }
+    CURSOR_STATES
+        .iter()
+        .find(|(state, _, _)| *state == role)
+        .map_or("", |(_, _, description)| *description)
+}
+
+fn timed_frame(
+    animation: &Animation,
+    elapsed_seconds: f64,
+) -> Option<(&Frame, std::time::Duration)> {
+    let total_ms = animation
+        .frames
+        .iter()
+        .map(|frame| u64::from(frame.duration_ms))
+        .sum::<u64>();
+    if total_ms == 0 {
+        return None;
+    }
+    let elapsed_ms = (elapsed_seconds.max(0.0) * 1000.0) as u64;
+    let mut position = if animation.looped {
+        elapsed_ms % total_ms
+    } else {
+        elapsed_ms.min(total_ms.saturating_sub(1))
+    };
+    for frame in &animation.frames {
+        let duration = u64::from(frame.duration_ms);
+        if position < duration {
+            return Some((frame, std::time::Duration::from_millis(duration - position)));
+        }
+        position -= duration;
+    }
+    None
 }
 
 fn add_asset(assets: &mut Assets, path: &Path) -> anyhow::Result<String> {

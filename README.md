@@ -20,7 +20,10 @@ desde la aplicación en las plataformas compatibles.
 - Animaciones con duración por fotograma, hotspot y preferencia de repetición.
 - Transiciones independientes y dirigidas entre cada par de estados.
 - Paquetes con `theme.json`, `metadata.json` y `assets/`.
-- Tema **Aurora Mouse** listo para usar: 12 estados, 132 transiciones y 12 texturas.
+- Tema **Michito Nocturno** listo para instalar: un gato negro redondito, ojos
+  verdes, 13 estados, 156 transiciones y 31 texturas.
+- Animación de caminata, parpadeos y secuencia de toque con la patita derecha.
+- Ciclo de caminata y parpadeos animados, además de estados de cursor y transiciones.
 - Icono vectorial y PNG para la aplicación.
 - Instalación de cursores en Windows y Linux; creación y exportación de temas en macOS.
 
@@ -33,9 +36,10 @@ del proyecto:
 cargo run
 ```
 
-La aplicación inicia con **Aurora Mouse** cargado: puedes editarlo, exportarlo o
-instalarlo directamente. Pulsa **Nuevo tema** para empezar desde una plantilla
-vacía.
+La aplicación inicia con **Michito Nocturno** cargado: puedes editarlo,
+exportarlo o instalarlo directamente. Haz clic dentro de la ventana para ver la
+animación de toque en la previsualización. Pulsa **Nuevo tema** para empezar
+desde una plantilla vacía.
 
 ### Validar y compilar
 
@@ -66,7 +70,7 @@ y las [notas por sistema operativo](docs/PLATFORMS.md).
 
 El paquete listo para instalar también se puede descargar por separado:
 
-[**Aurora-Mouse.zip**](themes/Aurora-Mouse.zip)
+[**Gatito-Negro.zip**](themes/Gatito-Negro.zip)
 
 Las imágenes y el ZIP se generan desde código fuente reproducible:
 
@@ -84,10 +88,13 @@ El icono y su proceso de generación están descritos en [BRANDING.md](docs/BRAN
 | Linux | Sí | Genera Xcursor en el directorio del usuario; intenta activar en GNOME |
 | macOS | Sí | Instalación no disponible; exportación ZIP sí disponible |
 
-Las transiciones se guardan en el paquete para los consumidores que soporten el
-formato de Mouse Anima. Los sistemas operativos no comparten un formato nativo
-para instalarlas como transiciones del cursor. Algunos también pueden ignorar
-la preferencia de repetición de la animación.
+Las transiciones y el estado especial `click` se guardan en el paquete para los
+consumidores que soporten el formato de Mouse Anima. Los temas nativos del
+sistema operativo no pueden detectar cada clic ni reproducir esta acción en
+todo el escritorio: la patita se anima en la previsualización de la app. El
+ciclo de caminata, en cambio, forma parte de la animación normal del cursor y se
+reproduce continuamente. Algunos sistemas también pueden ignorar la preferencia
+de repetición.
 
 ## Licencia
 

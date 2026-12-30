@@ -20,8 +20,11 @@ fn main() -> Result<()> {
         .map(|role| Cursor {
             role: (*role).to_owned(),
             animation: Animation {
-                frames: vec![frame(format!("{role}.png"), 120)],
-                looped: true,
+                frames: artwork::default_animation(role)
+                    .into_iter()
+                    .map(|(texture, duration)| frame(texture, duration))
+                    .collect(),
+                looped: *role != "click",
             },
         })
         .collect();
@@ -36,10 +39,7 @@ fn main() -> Result<()> {
                     from: (*from).to_owned(),
                     to: (*to).to_owned(),
                     animation: Animation {
-                        frames: vec![
-                            frame(format!("{from}.png"), 80),
-                            frame(format!("{to}.png"), 120),
-                        ],
+                        frames: transition_frames(from, to),
                         looped: false,
                     },
                 })
@@ -51,19 +51,17 @@ fn main() -> Result<()> {
         transitions,
     };
     let metadata = Metadata {
-        name: "Aurora Mouse".to_owned(),
+        name: "Michito Nocturno".to_owned(),
         author: "Mouse Anima".to_owned(),
         version: "1.0.0".to_owned(),
-        description:
-            "Tema de cursor animado con 12 estados y transiciones configuradas entre todos ellos."
-                .to_owned(),
+        description: "Un gatito negro redondito con ojos verdes. Camina suavemente, parpadea y toca con su patita derecha en la animación de clic.".to_owned(),
     };
 
     let icon = artwork::app_icon();
     std::fs::create_dir_all("assets/brand")?;
     icon.save("assets/brand/mouse-anima-icon.png")?;
     std::fs::create_dir_all("themes")?;
-    let path = std::path::Path::new("themes/Aurora-Mouse.zip");
+    let path = std::path::Path::new("themes/Gatito-Negro.zip");
     package::export(path, &theme, &metadata, &assets)?;
     let (checked_theme, _, _) = package::import(path)?;
     anyhow::ensure!(
@@ -74,7 +72,7 @@ fn main() -> Result<()> {
     let zip_bytes = std::fs::read(path)?;
     package::import_bytes(&zip_bytes)?;
     println!(
-        "Tema generado: themes/Aurora-Mouse.zip ({} estados, {} transiciones, {} texturas).",
+        "Tema generado: themes/Gatito-Negro.zip ({} estados, {} transiciones, {} texturas).",
         theme.cursors.len(),
         theme.transitions.len(),
         asset_map.len()
@@ -82,11 +80,30 @@ fn main() -> Result<()> {
     Ok(())
 }
 
+fn transition_frames(from: &str, to: &str) -> Vec<Frame> {
+    let frames = if to == "click" || from == "click" {
+        let mut frames = artwork::default_animation("click");
+        if from == "click" {
+            frames.reverse();
+        }
+        frames
+    } else {
+        vec![
+            artwork::default_animation(from)[0].clone(),
+            artwork::default_animation(to)[0].clone(),
+        ]
+    };
+    frames
+        .into_iter()
+        .map(|(texture, duration)| frame(texture, duration))
+        .collect()
+}
+
 fn frame(texture: String, duration_ms: u32) -> Frame {
     Frame {
         texture: format!("assets/{texture}"),
         duration_ms,
-        hotspot_x: 16,
-        hotspot_y: 9,
+        hotspot_x: 95,
+        hotspot_y: 99,
     }
 }

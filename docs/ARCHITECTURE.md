@@ -20,7 +20,8 @@ mouse_anima/
 │   ├── platform.rs             # Conversión e instalación por sistema operativo
 │   └── artwork.rs              # Icono de aplicación e imágenes del tema inicial
 └── themes/
-    └── Aurora-Mouse.zip        # Tema predeterminado incluido con la aplicación
+    ├── Gatito-Negro.zip        # Tema de gato predeterminado de la aplicación
+    └── Aurora-Mouse.zip        # Tema adicional
 ```
 
 ## Responsabilidades y flujo
@@ -66,11 +67,11 @@ del formato portable. Consulta [PLATFORMS.md](PLATFORMS.md).
 
 ### Icono y tema de inicio
 
-`artwork.rs` dibuja el icono y los 12 cursores de Aurora Mouse con primitivas
-rasterizadas; `assets/brand/` conserva el icono exportado y el SVG fuente.
-`examples/generate_default_theme.rs` crea el ZIP a partir del modelo y esas
-texturas. Al regenerarlo, el ejemplo importa el archivo producido para
-comprobarlo antes de terminar.
+`artwork.rs` dibuja el icono y las texturas del gato predeterminado con
+primitivas rasterizadas; `assets/brand/` conserva el icono exportado y el SVG
+fuente. `examples/generate_default_theme.rs` crea el ZIP con sus estados,
+animaciones y transiciones. Al regenerarlo, el ejemplo importa el archivo
+producido para comprobarlo antes de terminar.
 
 ## Dependencias principales
 

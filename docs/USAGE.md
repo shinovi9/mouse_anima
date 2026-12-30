@@ -11,9 +11,16 @@ La ventana se divide en cuatro zonas:
 4. **Texturas (derecha):** importa imágenes y reutilízalas en varios estados o
    transiciones.
 
-Al abrir la aplicación se carga **Aurora Mouse**, un tema de muestra completo
-que puedes instalar de inmediato o usar como punto de partida. El ZIP se incluye
-en [`themes/Aurora-Mouse.zip`](../themes/Aurora-Mouse.zip).
+Al abrir la aplicación se carga **Michito Nocturno**, un tema de gato negro con
+ojos verdes y animaciones de caminata, parpadeo y toque de patita. Puedes
+instalarlo de inmediato o usarlo como punto de partida. El ZIP se incluye en
+[`themes/Gatito-Negro.zip`](../themes/Gatito-Negro.zip).
+
+Haz clic en cualquier control de la ventana para mostrar la animación de toque
+en la previsualización. La acción se guarda como estado `click` y como
+transiciones en el paquete. Los temas de cursor del sistema no tienen una señal
+estándar para detectar cada clic; por eso el efecto de patita se muestra en la
+app, no en todo el escritorio.
 
 ## Texturas y animaciones
 

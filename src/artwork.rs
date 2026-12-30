@@ -1,19 +1,19 @@
 use image::RgbaImage;
 
 #[cfg(any(test, feature = "default-theme-generator"))]
-const STATES: [(&str, [u8; 3]); 12] = [
-    ("default", [60, 218, 227]),
-    ("help", [182, 132, 255]),
-    ("appstarting", [98, 164, 255]),
-    ("wait", [255, 188, 80]),
-    ("crosshair", [90, 229, 160]),
-    ("text", [88, 206, 255]),
-    ("hand", [255, 125, 193]),
-    ("no", [255, 102, 119]),
-    ("resize-vertical", [255, 202, 91]),
-    ("resize-horizontal", [255, 202, 91]),
-    ("move", [73, 222, 214]),
-    ("busy", [255, 151, 92]),
+const STATES: [&str; 12] = [
+    "default",
+    "help",
+    "appstarting",
+    "wait",
+    "crosshair",
+    "text",
+    "hand",
+    "no",
+    "resize-vertical",
+    "resize-horizontal",
+    "move",
+    "busy",
 ];
 
 const POINTER_OUTER: [(f32, f32); 7] = [
@@ -68,94 +68,211 @@ pub fn app_icon() -> RgbaImage {
 
 #[cfg(any(test, feature = "default-theme-generator"))]
 pub fn default_assets() -> anyhow::Result<Vec<(String, Vec<u8>)>> {
-    STATES
-        .iter()
+    default_state_roles()
+        .flat_map(|role| default_animation(role))
         .enumerate()
-        .map(|(index, (role, color))| {
-            let image = state_cursor(index, *color);
+        .map(|(index, (name, _))| {
+            let role = STATES
+                .iter()
+                .copied()
+                .chain(std::iter::once("click"))
+                .find(|role| name == format!("{role}.png") || name.starts_with(&format!("{role}-")))
+                .unwrap_or("default");
+            let frame = name
+                .strip_suffix(".png")
+                .and_then(|stem| stem.rsplit('-').next())
+                .and_then(|number| number.parse::<usize>().ok())
+                .map_or(index, |number| number.saturating_sub(1));
+            let image = cat_cursor(role, frame);
             let mut bytes = std::io::Cursor::new(Vec::new());
             image.write_to(&mut bytes, image::ImageFormat::Png)?;
-            Ok((format!("{role}.png"), bytes.into_inner()))
+            Ok((name, bytes.into_inner()))
         })
         .collect()
 }
 
 #[cfg(any(test, feature = "default-theme-generator"))]
 pub fn default_state_roles() -> impl Iterator<Item = &'static str> {
-    STATES.iter().map(|(role, _)| *role)
+    STATES.iter().copied().chain(std::iter::once("click"))
 }
 
 #[cfg(any(test, feature = "default-theme-generator"))]
-fn state_cursor(index: usize, accent: [u8; 3]) -> RgbaImage {
-    let scale = 0.5;
-    let mut image = RgbaImage::new(64, 64);
-    let outer = POINTER_OUTER.map(|(x, y)| (x * scale, y * scale));
-    let inner = POINTER_INNER.map(|(x, y)| (x * scale, y * scale));
-    draw_polygon(&mut image, &outer, [18, 24, 49], 1.0);
-    draw_polygon(&mut image, &inner, [250, 252, 255], 1.0);
+pub fn default_animation(role: &str) -> Vec<(String, u32)> {
+    let names = match role {
+        "default" => (1..=6)
+            .map(|frame| {
+                (
+                    format!("default-walk-{frame}.png"),
+                    if frame == 6 { 100 } else { 190 },
+                )
+            })
+            .collect(),
+        "move" => (1..=6)
+            .map(|frame| (format!("move-{frame}.png"), 160))
+            .collect(),
+        "wait" | "busy" => (1..=4)
+            .map(|frame| (format!("{role}-{frame}.png"), 180))
+            .collect(),
+        "click" => vec![
+            ("click-1.png".to_owned(), 90),
+            ("click-2.png".to_owned(), 110),
+            ("click-3.png".to_owned(), 150),
+        ],
+        _ => vec![(format!("{role}.png"), 100)],
+    };
+    names
+}
+
+#[cfg(any(test, feature = "default-theme-generator"))]
+fn cat_cursor(role: &str, frame: usize) -> RgbaImage {
+    let mut image = RgbaImage::new(128, 128);
+    let bob = match frame % 4 {
+        1 => -3.0,
+        3 => 3.0,
+        _ => 0.0,
+    };
+    let tail_sway = match frame % 4 {
+        1 => -7.0,
+        2 => 3.0,
+        3 => 7.0,
+        _ => 0.0,
+    };
+    let clicking = role == "click";
+    let face_color = [39, 44, 53];
+    let face_light = [53, 59, 69];
+    let ear_pink = [112, 76, 91];
+    let green = [114, 238, 151];
+    let near_black = [13, 15, 20];
+    let white = [250, 253, 247];
+
+    draw_line(
+        &mut image,
+        39.0,
+        79.0 + bob,
+        24.0,
+        84.0 + tail_sway,
+        10.0,
+        near_black,
+    );
+    draw_line(
+        &mut image,
+        24.0,
+        84.0 + tail_sway,
+        16.0,
+        77.0 + tail_sway,
+        10.0,
+        near_black,
+    );
+    draw_line(
+        &mut image,
+        16.0,
+        77.0 + tail_sway,
+        18.0,
+        68.0 + tail_sway,
+        10.0,
+        near_black,
+    );
+    draw_circle(&mut image, 48.0, 79.0 + bob, 25.0, near_black, 1.0);
+    draw_circle(&mut image, 46.0, 78.0 + bob, 15.0, face_color, 1.0);
+
+    let left_ear = [(24.0, 39.0 + bob), (22.0, 12.0 + bob), (45.0, 29.0 + bob)];
+    let right_ear = [(55.0, 29.0 + bob), (81.0, 11.0 + bob), (75.0, 42.0 + bob)];
+    draw_polygon(&mut image, &left_ear, near_black, 1.0);
+    draw_polygon(&mut image, &right_ear, near_black, 1.0);
     draw_polygon(
         &mut image,
-        &[(21.5, 32.5), (28.0, 44.5), (30.5, 43.0)],
-        accent,
+        &[(28.0, 32.0 + bob), (26.0, 19.0 + bob), (39.0, 30.0 + bob)],
+        ear_pink,
         1.0,
     );
-    draw_circle(&mut image, 48.0, 16.0, 10.0, [18, 24, 49], 1.0);
-    draw_circle(&mut image, 48.0, 16.0, 7.5, accent, 1.0);
-    draw_state_mark(&mut image, index, 48.0, 16.0, 7.5);
-    image
-}
+    draw_polygon(
+        &mut image,
+        &[(60.0, 30.0 + bob), (75.0, 19.0 + bob), (72.0, 34.0 + bob)],
+        ear_pink,
+        1.0,
+    );
+    draw_circle(&mut image, 49.0, 47.0 + bob, 29.0, near_black, 1.0);
+    draw_circle(&mut image, 49.0, 50.0 + bob, 24.0, face_color, 1.0);
+    draw_circle(&mut image, 49.0, 65.0 + bob, 11.0, face_light, 0.55);
 
-#[cfg(any(test, feature = "default-theme-generator"))]
-fn draw_state_mark(image: &mut RgbaImage, index: usize, cx: f32, cy: f32, radius: f32) {
-    let white = [255, 255, 255];
-    match index {
-        1 => {
-            draw_line(image, cx - 1.8, cy - 3.0, cx + 1.2, cy - 3.0, 1.3, white);
-            draw_line(image, cx + 1.2, cy - 3.0, cx + 1.4, cy, 1.3, white);
-            draw_line(image, cx + 1.4, cy, cx, cy + 1.5, 1.3, white);
-            draw_circle(image, cx, cy + 3.4, 0.8, white, 1.0);
+    let blinking = (role == "default" && frame % 6 == 5)
+        || ((role == "wait" || role == "busy") && frame % 4 == 3);
+    if blinking {
+        draw_line(&mut image, 34.0, 47.0 + bob, 43.0, 47.0 + bob, 3.0, green);
+        draw_line(&mut image, 55.0, 47.0 + bob, 64.0, 47.0 + bob, 3.0, green);
+    } else {
+        for eye_x in [38.0, 60.0] {
+            draw_circle(&mut image, eye_x, 47.0 + bob, 6.0, green, 1.0);
+            draw_line(
+                &mut image,
+                eye_x,
+                43.0 + bob,
+                eye_x,
+                51.0 + bob,
+                2.0,
+                near_black,
+            );
+            draw_circle(&mut image, eye_x - 2.0, 44.0 + bob, 1.4, white, 1.0);
         }
-        2 | 11 => {
-            draw_ring(image, cx, cy, radius * 0.62, 1.3, white);
-            draw_line(image, cx, cy, cx, cy - 2.8, 1.2, white);
-            draw_line(image, cx, cy, cx + 2.5, cy + 1.0, 1.2, white);
-        }
-        3 => {
-            draw_ring(image, cx, cy, radius * 0.62, 1.3, white);
-            draw_line(image, cx, cy, cx, cy - 2.7, 1.2, white);
-            draw_line(image, cx, cy, cx + 2.3, cy + 1.6, 1.2, white);
-        }
-        4 => {
-            draw_line(image, cx - 3.3, cy, cx + 3.3, cy, 1.4, white);
-            draw_line(image, cx, cy - 3.3, cx, cy + 3.3, 1.4, white);
-        }
-        5 => draw_line(image, cx, cy - 3.8, cx, cy + 3.8, 2.0, white),
-        6 => draw_circle(image, cx, cy, radius * 0.4, white, 1.0),
-        7 => draw_line(image, cx - 3.1, cy + 3.1, cx + 3.1, cy - 3.1, 1.8, white),
-        8 => {
-            draw_line(image, cx, cy - 3.5, cx, cy + 3.5, 1.4, white);
-            draw_line(image, cx - 2.3, cy - 1.5, cx, cy - 3.5, 1.4, white);
-            draw_line(image, cx + 2.3, cy - 1.5, cx, cy - 3.5, 1.4, white);
-            draw_line(image, cx - 2.3, cy + 1.5, cx, cy + 3.5, 1.4, white);
-            draw_line(image, cx + 2.3, cy + 1.5, cx, cy + 3.5, 1.4, white);
-        }
-        9 => {
-            draw_line(image, cx - 3.5, cy, cx + 3.5, cy, 1.4, white);
-            draw_line(image, cx - 3.5, cy, cx - 1.5, cy - 2.2, 1.4, white);
-            draw_line(image, cx - 3.5, cy, cx - 1.5, cy + 2.2, 1.4, white);
-            draw_line(image, cx + 3.5, cy, cx + 1.5, cy - 2.2, 1.4, white);
-            draw_line(image, cx + 3.5, cy, cx + 1.5, cy + 2.2, 1.4, white);
-        }
-        10 => {
-            draw_line(image, cx - 3.0, cy, cx + 3.0, cy, 1.3, white);
-            draw_line(image, cx, cy - 3.0, cx, cy + 3.0, 1.3, white);
-            draw_line(image, cx - 3.0, cy, cx - 1.2, cy - 1.5, 1.3, white);
-            draw_line(image, cx - 3.0, cy, cx - 1.2, cy + 1.5, 1.3, white);
-            draw_line(image, cx + 3.0, cy, cx + 1.2, cy - 1.5, 1.3, white);
-            draw_line(image, cx + 3.0, cy, cx + 1.2, cy + 1.5, 1.3, white);
-        }
-        _ => draw_circle(image, cx, cy, radius * 0.24, white, 1.0),
     }
+
+    draw_polygon(
+        &mut image,
+        &[(47.0, 56.0 + bob), (53.0, 56.0 + bob), (50.0, 60.0 + bob)],
+        ear_pink,
+        1.0,
+    );
+    draw_line(&mut image, 50.0, 60.0 + bob, 46.0, 63.0 + bob, 1.5, white);
+    draw_line(&mut image, 50.0, 60.0 + bob, 54.0, 63.0 + bob, 1.5, white);
+
+    for (x1, y1, x2, y2) in [
+        (29.0, 56.0 + bob, 10.0, 51.0 + bob),
+        (29.0, 62.0 + bob, 8.0, 63.0 + bob),
+        (70.0, 56.0 + bob, 89.0, 51.0 + bob),
+        (70.0, 62.0 + bob, 91.0, 64.0 + bob),
+    ] {
+        draw_line(&mut image, x1, y1, x2, y2, 1.5, [146, 151, 158]);
+    }
+
+    let (arm_x, arm_y, paw_x, paw_y) = if clicking {
+        match frame % 3 {
+            0 => (69.0, 77.0 + bob, 88.0, 91.0 + bob),
+            1 => (79.0, 92.0, 96.0, 104.0),
+            _ => (78.0, 87.0, 94.0, 99.0),
+        }
+    } else {
+        (73.0, 80.0 + bob, 93.0, 96.0 + bob)
+    };
+    draw_line(&mut image, 62.0, 68.0 + bob, arm_x, arm_y, 15.0, near_black);
+    draw_line(&mut image, 63.0, 67.0 + bob, arm_x, arm_y, 9.0, face_color);
+    draw_circle(&mut image, paw_x, paw_y, 11.0, near_black, 1.0);
+    draw_circle(&mut image, paw_x - 1.0, paw_y - 1.0, 7.8, face_color, 1.0);
+    for toe in 0..3 {
+        draw_circle(
+            &mut image,
+            paw_x - 4.0 + toe as f32 * 4.0,
+            paw_y + 7.0,
+            2.0,
+            face_color,
+            1.0,
+        );
+    }
+    if clicking && frame % 3 == 2 {
+        draw_line(&mut image, 106.0, 94.0, 111.0, 90.0, 2.0, green);
+        draw_line(&mut image, 108.0, 102.0, 114.0, 102.0, 2.0, green);
+    }
+
+    if role == "no" {
+        draw_ring(&mut image, 98.0, 27.0, 9.0, 3.0, [255, 104, 119]);
+        draw_line(&mut image, 91.0, 34.0, 105.0, 20.0, 3.0, [255, 104, 119]);
+    } else if role == "help" {
+        draw_circle(&mut image, 99.0, 26.0, 8.0, [182, 132, 255], 1.0);
+        draw_line(&mut image, 96.0, 23.0, 100.0, 23.0, 2.0, white);
+        draw_line(&mut image, 100.0, 23.0, 100.0, 26.0, 2.0, white);
+        draw_line(&mut image, 100.0, 26.0, 98.0, 28.0, 2.0, white);
+        draw_circle(&mut image, 98.0, 31.0, 1.0, white, 1.0);
+    }
+    image
 }
 
 fn draw_polygon(image: &mut RgbaImage, points: &[(f32, f32)], color: [u8; 3], scale: f32) {
@@ -338,8 +455,15 @@ mod tests {
 
     #[test]
     fn default_artwork_has_all_states_and_visible_icon() {
-        assert_eq!(default_state_roles().count(), 12);
-        assert_eq!(default_assets().unwrap().len(), 12);
+        assert_eq!(default_state_roles().count(), 13);
+        assert_eq!(default_assets().unwrap().len(), 31);
         assert!(app_icon().pixels().any(|pixel| pixel[3] > 0));
+    }
+
+    #[test]
+    fn cat_animations_have_distinct_poses() {
+        assert_ne!(cat_cursor("default", 0), cat_cursor("default", 1));
+        assert_ne!(cat_cursor("click", 0), cat_cursor("click", 1));
+        assert_ne!(cat_cursor("click", 1), cat_cursor("click", 2));
     }
 }
