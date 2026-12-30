@@ -1,0 +1,43 @@
+# Guía del editor
+
+La ventana se divide en cuatro zonas:
+
+1. **Barra superior:** nombre del tema y acciones Nuevo, Abrir ZIP, Instalar y
+   Exportar.
+2. **Estados (izquierda):** selecciona el comportamiento que vas a configurar.
+   Añade estados comunes desde el selector y elimina los que no necesites.
+3. **Editor (centro):** previsualiza la textura asignada, ajusta sus fotogramas
+   y define las transiciones hacia otros estados.
+4. **Texturas (derecha):** importa imágenes y reutilízalas en varios estados o
+   transiciones.
+
+## Texturas y animaciones
+
+**Usar en estado activo** establece la imagen principal. **Añadir fotograma**
+agrega esa imagen al final de la animación existente. Cada fotograma tiene:
+
+- **Duración:** milisegundos que se muestra el fotograma.
+- **Punto activo X/Y:** ubicación del hotspot respecto a la esquina superior
+  izquierda de la imagen.
+- **Repetir animación:** preferencia almacenada en el paquete. El cursor nativo
+  del sistema puede ignorarla.
+
+Se aceptan PNG, WebP, JPEG y BMP. Las texturas se limitan a 4096 × 4096 píxeles
+y a 64 MiB al decodificarse.
+
+## Transiciones
+
+Las transiciones son dirigidas: `Normal → Texto` no es lo mismo que
+`Texto → Normal`. Selecciona un estado de origen, elige el destino y pulsa
+**Añadir**. Selecciona la transición y asigna una textura en la biblioteca.
+También puedes añadir más fotogramas, editar sus duraciones y quitarlos.
+
+## Abrir, exportar e instalar
+
+- **Abrir ZIP:** valida el contenido y carga el tema y sus recursos.
+- **Exportar tema:** crea un ZIP portátil. El formato está documentado en
+  [FORMAT.md](FORMAT.md).
+- **Instalar:** escribe los archivos del usuario y aplica el tema si el sistema
+  lo permite. La acción requiere confirmación. Consulta [PLATFORMS.md](PLATFORMS.md).
+
+La barra inferior informa del resultado de las acciones y de los errores.
