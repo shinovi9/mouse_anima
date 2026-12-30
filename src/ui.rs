@@ -242,6 +242,8 @@ impl ThemeEditor {
                 hotspot_y: 0,
             });
         } else {
+            // Asignar la textura principal reemplaza la animación; los fotogramas
+            // adicionales se agregan explícitamente con el botón correspondiente.
             let frame = Frame {
                 texture,
                 duration_ms: 100,

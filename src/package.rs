@@ -66,6 +66,7 @@ fn import_archive<R: Read + std::io::Seek>(reader: R) -> Result<(Theme, Metadata
         }
         let name = entry.name().to_owned();
         let size = entry.size();
+        // El límite se aplica al contenido descomprimido para frenar ZIP bombs.
         total_size = total_size.saturating_add(size);
         if total_size > MAX_PACKAGE_SIZE {
             bail!("El tema supera el límite de tamaño de 512 MiB.");

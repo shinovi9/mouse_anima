@@ -185,6 +185,7 @@ fn draw_polygon(image: &mut RgbaImage, points: &[(f32, f32)], color: [u8; 3], sc
     for y in min_y.max(0)..max_y.min(image.height() as i32) {
         for x in min_x.max(0)..max_x.min(image.width() as i32) {
             let mut covered = 0.0;
+            // Cuatro muestras por píxel suavizan los bordes de los cursores pequeños.
             for sy in 0..2 {
                 for sx in 0..2 {
                     if point_in_polygon(

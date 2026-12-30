@@ -25,6 +25,7 @@ fn main() -> Result<()> {
             },
         })
         .collect();
+    // Cada par dirigido tiene su propia transición; A → B no implica B → A.
     let transitions = roles
         .iter()
         .flat_map(|from| {

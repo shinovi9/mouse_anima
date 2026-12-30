@@ -171,6 +171,7 @@ fn xcursor(
         let mut pixels = Vec::with_capacity((width * height) as usize * 4);
         for pixel in image.pixels() {
             let [r, g, b, a] = pixel.0;
+            // Xcursor serializa cada píxel como ARGB de 32 bits little-endian.
             pixels.extend_from_slice(&u32::from_be_bytes([a, r, g, b]).to_le_bytes());
         }
         frames.push((
@@ -334,6 +335,7 @@ fn animated_cursor(frames: &[(Vec<u8>, u32)], _looped: bool) -> Vec<u8> {
     ] {
         header.extend_from_slice(&value.to_le_bytes());
     }
+    // ANI es un contenedor RIFF: sus chunks rate y seq describen el tiempo y orden.
     let rates = frames
         .iter()
         .flat_map(|(_, duration)| ((*duration / 17).max(1)).to_le_bytes())

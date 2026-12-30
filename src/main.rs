@@ -7,9 +7,9 @@ mod ui;
 fn main() -> eframe::Result {
     let icon = artwork::app_icon();
     let icon_data = eframe::egui::IconData {
+        width: icon.width(),
+        height: icon.height(),
         rgba: icon.into_raw(),
-        width: 128,
-        height: 128,
     };
     let options = eframe::NativeOptions {
         viewport: eframe::egui::ViewportBuilder::default()

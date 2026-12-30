@@ -1,30 +1,43 @@
-# Mouse Anima
+<p align="center">
+  <img src="assets/brand/mouse-anima-icon.png" alt="Icono de Mouse Anima: un cursor blanco sobre una órbita turquesa y violeta" width="128">
+</p>
 
-Editor de escritorio, escrito en Rust, para crear paquetes de temas de cursor
-con estados, texturas, animaciones y transiciones. El flujo de trabajo se centra
-en elegir un estado, asignar una imagen y definir qué imagen aparece al cambiar
-a otro estado.
+<h1 align="center">Mouse Anima</h1>
 
-## Funciones
+<p align="center">
+  Editor de escritorio para diseñar, previsualizar y compartir temas de cursor animados.
+</p>
 
-- Biblioteca visual de imágenes con previsualización y asignación rápida.
-- Estados de cursor comunes, como Normal, Texto, Enlace, Ocupado y Redimensionar.
-- Fotogramas animados con duración y punto activo (hotspot) configurables.
-- Transiciones independientes entre cada par de estados.
-- Paquetes `.zip` portables con `theme.json`, `metadata.json` y `assets/`.
-- Tema listo para instalar **Aurora Mouse**, incluido con 12 estados y
-  transiciones configuradas entre todos los pares.
-- Instalación en Windows y Linux; exportación disponible también en macOS.
+Mouse Anima está escrito en Rust. Organiza los cursores por estado, permite
+asignar texturas y fotogramas, y configura animaciones de transición entre
+estados. Los temas se guardan en paquetes ZIP portables y se pueden instalar
+desde la aplicación en las plataformas compatibles.
 
-## Empezar
+## Qué incluye
 
-Necesitas Rust y Cargo. Desde la raíz del proyecto:
+- Biblioteca visual para importar y reutilizar imágenes PNG, WebP, JPEG y BMP.
+- Estados de cursor habituales: Normal, Ayuda, Texto, Enlace, Ocupado y más.
+- Animaciones con duración por fotograma, hotspot y preferencia de repetición.
+- Transiciones independientes y dirigidas entre cada par de estados.
+- Paquetes con `theme.json`, `metadata.json` y `assets/`.
+- Tema **Aurora Mouse** listo para usar: 12 estados, 132 transiciones y 12 texturas.
+- Icono vectorial y PNG para la aplicación.
+- Instalación de cursores en Windows y Linux; creación y exportación de temas en macOS.
+
+## Inicio rápido
+
+Requiere [Rust y Cargo](https://www.rust-lang.org/tools/install). Desde la raíz
+del proyecto:
 
 ```powershell
 cargo run
 ```
 
-Para validar y compilar:
+La aplicación inicia con **Aurora Mouse** cargado: puedes editarlo, exportarlo o
+instalarlo directamente. Pulsa **Nuevo tema** para empezar desde una plantilla
+vacía.
+
+### Validar y compilar
 
 ```powershell
 cargo fmt --all -- --check
@@ -32,44 +45,50 @@ cargo test
 cargo build --release
 ```
 
-El ejecutable de Windows se genera en `target/release/mouse_anima.exe`.
+En Windows, el ejecutable queda en `target/release/mouse_anima.exe`.
 
-## Crear un tema
+## Flujo de trabajo
 
-1. Añade o cambia el nombre del tema en la barra superior.
-2. Al iniciar, Aurora Mouse ya está cargado. Puedes instalarlo inmediatamente,
-   o usar **Nuevo tema** para empezar desde cero.
-3. Selecciona un estado del panel izquierdo.
-4. Pulsa **Importar imágenes** y elige texturas PNG, WebP, JPEG o BMP.
-5. En la biblioteca de la derecha, pulsa **Usar en estado activo** para asignar
-   la textura principal. Usa **Añadir fotograma** para crear una animación.
-6. Ajusta la duración, el punto activo y la repetición en el panel central.
-7. Crea una transición eligiendo un estado de destino; selecciona esa transición
-   y asígnale su textura o fotogramas desde la biblioteca.
-8. Exporta el paquete `.zip`, o instala el tema en el sistema si la plataforma lo
-   permite.
+1. Selecciona un estado en el panel izquierdo.
+2. Importa imágenes en la biblioteca y pulsa **Usar en estado activo** para
+   asignar la textura principal.
+3. Usa **Añadir fotograma** para animar el cursor; ajusta duración, hotspot y
+   repetición en el panel central.
+4. Crea una transición al estado de destino y asígnale su propia textura o
+   secuencia de fotogramas.
+5. Exporta el paquete ZIP o instala el tema desde la barra superior.
 
-El paquete de inicio se encuentra en [`themes/Aurora-Mouse.zip`](themes/Aurora-Mouse.zip).
-Su fuente gráfica se puede regenerar con
-`cargo run --features default-theme-generator --example generate_default_theme`.
+Consulta la [guía del editor](docs/USAGE.md), la [documentación general del
+proyecto](docs/ARCHITECTURE.md), la [especificación del paquete](docs/FORMAT.md)
+y las [notas por sistema operativo](docs/PLATFORMS.md).
 
-Consulta la [guía del editor](docs/USAGE.md), el [formato del tema](docs/FORMAT.md)
-y las [notas por plataforma](docs/PLATFORMS.md).
+## Tema incluido
 
-## Estado por plataforma
+El paquete listo para instalar también se puede descargar por separado:
+
+[**Aurora-Mouse.zip**](themes/Aurora-Mouse.zip)
+
+Las imágenes y el ZIP se generan desde código fuente reproducible:
+
+```powershell
+cargo run --features default-theme-generator --example generate_default_theme
+```
+
+El icono y su proceso de generación están descritos en [BRANDING.md](docs/BRANDING.md).
+
+## Compatibilidad
 
 | Sistema | Editar y exportar | Instalar desde la app |
 | --- | --- | --- |
-| Windows | Sí | Archivos `.cur` / `.ani` y aplicación de roles estándar compatibles |
-| Linux | Sí | Temas Xcursor en el directorio del usuario; intento de activación en GNOME |
-| macOS | Sí | No disponible; se puede exportar el paquete |
+| Windows | Sí | Genera `.cur` / `.ani` y aplica los roles estándar compatibles |
+| Linux | Sí | Genera Xcursor en el directorio del usuario; intenta activar en GNOME |
+| macOS | Sí | Instalación no disponible; exportación ZIP sí disponible |
 
-Las transiciones se guardan en el formato de Mouse Anima para consumidores que
-las interpreten. Los sistemas operativos no comparten un formato nativo para
-instalarlas como transiciones del cursor. La repetición también puede estar
-limitada por el formato nativo del sistema.
+Las transiciones se guardan en el paquete para los consumidores que soporten el
+formato de Mouse Anima. Los sistemas operativos no comparten un formato nativo
+para instalarlas como transiciones del cursor. Algunos también pueden ignorar
+la preferencia de repetición de la animación.
 
 ## Licencia
 
-Este repositorio aún no declara una licencia. Consulta al autor antes de
-redistribuir o incorporar el código en otros proyectos.
+Mouse Anima se distribuye bajo la licencia [MIT](LICENSE).
